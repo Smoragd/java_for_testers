@@ -9,7 +9,6 @@ import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
-import ru.smoragd.common.CommonFunctions;
 import ru.smoragd.model.ContactData;
 import ru.smoragd.model.GroupData;
 import java.io.File;
@@ -17,6 +16,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
 import static ru.smoragd.manager.ContactHelper.*;
+import static ru.smoragd.tests.TestBase.randomString;
 
 public class Generator {
 
@@ -63,9 +63,9 @@ public class Generator {
         var result = new ArrayList<GroupData>();
         for (int i = 0; i < count; i++) {
             result.add(new GroupData()
-                    .withName(CommonFunctions.randomString(i+10))
-                    .withHeader(CommonFunctions.randomString(i+10))
-                    .withFooter(CommonFunctions.randomString(i+10)));
+                    .withName(randomString(i+10))
+                    .withHeader(randomString(i+10))
+                    .withFooter(randomString(i+10)));
         }
         return result;
     }
@@ -73,11 +73,11 @@ public class Generator {
     private Object generateContacts() {
         var result = new ArrayList<ContactData>();
         for (int i = 0; i < count; i++) {
-            result.add(new ContactData("", CommonFunctions.randomString(i+10), CommonFunctions.randomString(i+10), CommonFunctions.randomString(i+10),
-                    CommonFunctions.randomString(i+10), photoLink(), CommonFunctions.randomString(i+10),
-                    CommonFunctions.randomString(i+10), CommonFunctions.randomString(i+10),randomPhone(),
-                    randomPhone(),randomPhone(), CommonFunctions.randomString(i+10),
-                    CommonFunctions.randomString(i+10), CommonFunctions.randomString(i+10), CommonFunctions.randomString(i+10),
+            result.add(new ContactData("", randomString(i+10), randomString(i+10), randomString(i+10),
+                    randomString(i+10), photoLink(), randomString(i+10),
+                    randomString(i+10), randomString(i+10),randomPhone(),
+                    randomPhone(),randomPhone(), randomString(i+10),
+                    randomString(i+10), randomString(i+10), randomString(i+10),
                     randomDay(),randomMonth(),randomYear(),
                     randomDay(),randomMonth(),randomYear(),GROUP_FOR_CONTACT_CREATION));
         }

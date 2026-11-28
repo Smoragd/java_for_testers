@@ -2,7 +2,6 @@ package ru.smoragd.tests;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import ru.smoragd.common.CommonFunctions;
 import ru.smoragd.model.ContactData;
 import ru.smoragd.model.GroupData;
 import org.junit.jupiter.api.Assertions;

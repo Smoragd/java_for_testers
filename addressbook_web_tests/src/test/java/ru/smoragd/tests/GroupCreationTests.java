@@ -3,7 +3,6 @@ package ru.smoragd.tests;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
-import ru.smoragd.common.CommonFunctions;
 import ru.smoragd.model.GroupData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -32,9 +31,9 @@ public class GroupCreationTests extends TestBase {
         }
  /* Старый провайдер (без чтения из файла): for (int i = 0; i < 5; i++) {
             result.add(new GroupData()
-                    .withName(CommonFunctions.randomString(i+10))
-                    .withHeader(CommonFunctions.randomString(i+10))
-                    .withFooter(CommonFunctions.randomString(i+10)));}*/
+                    .withName(randomString(i+10))
+                    .withHeader(randomString(i+10))
+                    .withFooter(randomString(i+10)));}*/
 
 //3 метода прочитать содержимое файла groups.json (в строку или поток) и передать в mapper.readValue(...),
 // чтобы получить List<GroupData>:
@@ -76,6 +75,13 @@ public class GroupCreationTests extends TestBase {
         return result;
     }
 
+    public static List<GroupData> singleRandomGroupProvider() {
+        return List.of(new GroupData()
+                .withName(randomString(10))
+                .withHeader(randomString(20))
+                .withFooter(randomString(30)));
+    }
+
     public static List<GroupData> negativeGroupProvider() {
         var result = new ArrayList<GroupData>(List.of(
                 new GroupData("", "group name'","","")
@@ -104,6 +110,45 @@ public class GroupCreationTests extends TestBase {
         expectedList.add(group.withId(newGroups.get(newGroups.size()-1).id()).withHeader("").withFooter(""));
         expectedList.sort(compareById);
         Assertions.assertEquals(expectedList, newGroups);
+    }
+
+    @ParameterizedTest
+    @MethodSource("singleRandomGroupProvider")
+    public void canCreateGroupWithJdbc(GroupData group) {
+        var oldGroups = app.jdbc().getGroupList();
+
+        app.groups().createGroup(group);
+
+//Проверка совпадения нового списка групп в БД с ожидаемым списком групп в БД:
+        var newGroups = app.jdbc().getGroupList();
+        //compareById — компаратор, который упорядочивает группы по возрастанию id (от меньшего id  к бОльшему)
+        Comparator<GroupData> compareById = (o1, o2) -> {
+            return Integer.compare(Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));
+        };
+        //сортируем элементы списка, передаем в sort() функцию-компаратор
+        newGroups.sort(compareById);
+
+        var maxId = newGroups.get(newGroups.size()-1).id(); //maxId - id последнего элемента newGroups
+        var expectedList = new ArrayList<>(oldGroups);
+        //созданная группа в expectedList будет иметь id==maxId
+        //при этом хэдер и футер можно уже не очищать, тк мы можем их читать из БД (но не могли при работе с интерфейсом)
+        expectedList.add(group.withId(maxId));
+        expectedList.sort(compareById);
+        Assertions.assertEquals(expectedList, newGroups);
+
+//Проверка совпадения списка групп в интерфейсе с ожидаемым списком групп в БД:
+        var newUiGroups = app.groups().getList();
+        // 1. Сортируем UI-список по id (как БД-список ранее)
+        newUiGroups.sort(compareById);
+        // 2. Приводим БД-список к виду UI: очищаем header и footer
+        var dbGroupsForUiComparison = new ArrayList<GroupData>();
+        for (var g : newGroups) {
+            dbGroupsForUiComparison.add(g.withHeader("").withFooter(""));
+        }
+        // 3. Сортируем приведённый БД-список по id (порядок должен совпадать с UI)
+        dbGroupsForUiComparison.sort(compareById);
+        // 4. Сравниваем
+        Assertions.assertEquals(dbGroupsForUiComparison, newUiGroups);
     }
 
     @ParameterizedTest
