@@ -1,19 +1,13 @@
 package ru.smoragd.tests;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import ru.smoragd.model.GroupData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import com.fasterxml.jackson.core.type.TypeReference;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
+
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -114,13 +108,15 @@ public class GroupCreationTests extends TestBase {
 
     @ParameterizedTest
     @MethodSource("singleRandomGroupProvider")
-    public void canCreateGroupWithJdbc(GroupData group) {
-        var oldGroups = app.jdbc().getGroupList();
+    public void canCreateGroupWithJdbcOrHbm(GroupData group) {
+        //var oldGroups = app.jdbc().getGroupListJdbc();
+        var oldGroups = app.hbm().getGroupListHbm();
 
         app.groups().createGroup(group);
 
 //Проверка совпадения нового списка групп в БД с ожидаемым списком групп в БД:
-        var newGroups = app.jdbc().getGroupList();
+        //var newGroups = app.jdbc().getGroupListJdbc();
+        var newGroups = app.hbm().getGroupListHbm();
         //compareById — компаратор, который упорядочивает группы по возрастанию id (от меньшего id  к бОльшему)
         Comparator<GroupData> compareById = (o1, o2) -> {
             return Integer.compare(Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));

@@ -1,6 +1,5 @@
 package ru.smoragd.manager;
 
-import org.openqa.selenium.support.ui.Select;
 import ru.smoragd.model.GroupData;
 
 import java.sql.DriverManager;
@@ -15,7 +14,7 @@ public class JdbcHelper extends HelperBase {
     }
 
 
-    public List<GroupData> getGroupList() {
+    public List<GroupData> getGroupListJdbc() {
         var groups = new ArrayList<GroupData>();
         //создаем соедиение с БД через DriverManager: передаем адрес БД, логин и пароль
         //конструкция try() с переменными автоматически вызовет close() соединения в конце:
