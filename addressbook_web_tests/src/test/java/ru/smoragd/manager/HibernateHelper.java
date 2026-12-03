@@ -52,8 +52,18 @@ public class HibernateHelper extends HelperBase {
         return result;
     }
 
+    //из объекта GroupRecord делает объект GroupData
     private static GroupData convert(GroupRecord record) {
         return new GroupData(("" + record.id), record.name, record.header, record.footer);
+    }
+
+    //из объекта GroupData делает объект GroupRecord
+    private static GroupRecord convert(GroupData data) {
+        var id = data.id();
+        if ("".equals(id)) {
+            id="0";
+        }
+        return new GroupRecord(Integer.parseInt(id), data.name(), data.header(), data.footer());
     }
 
     //вместо языка SQL в запросе используется OQL (object query language):
@@ -65,6 +75,20 @@ public class HibernateHelper extends HelperBase {
         }));
     }
 
+    public long getGroupsCountHbm() {
+        return sessionFactory.fromSession(session -> {
+            return session.createQuery("select count (*) from GroupRecord", Long.class).getSingleResult();
+        });
+    }
 
-
+    public void createGroupHbm(GroupData groupData) {
+        sessionFactory.inSession(session -> {
+            //начало транзакции в БД
+            session.getTransaction().begin();
+            //persist() сохраняет объект из сессии
+            session.persist(convert(groupData));
+            //закрытие+сохранение транзакции в БД
+            session.getTransaction().commit();
+        });
+    }
 }
