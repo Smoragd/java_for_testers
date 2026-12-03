@@ -3,7 +3,9 @@ package ru.smoragd.manager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceConfiguration;
 import org.hibernate.SessionFactory;
+import ru.smoragd.manager.hbm.ContactRecord;
 import ru.smoragd.manager.hbm.GroupRecord;
+import ru.smoragd.model.ContactData;
 import ru.smoragd.model.GroupData;
 
 import java.util.ArrayList;
@@ -31,10 +33,10 @@ public class HibernateHelper extends HelperBase {
 
 //НОВАЯ ВЕРСИЯ, ДЛЯ HIBERNATE 7.4:
     entityManagerFactory = new PersistenceConfiguration("Addressbook")
-                //.managedClass(ContactRecord.class)
+                .managedClass(ContactRecord.class)
                 .managedClass(GroupRecord.class)
                 // PostgreSQL
-                .property(PersistenceConfiguration.JDBC_URL, "jdbc:mysql://localhost/addressbook")
+                .property(PersistenceConfiguration.JDBC_URL, "jdbc:mysql://localhost/addressbook?zeroDateTimeBehavior=CONVERT_TO_NULL")
                 // Credentials
                 .property(PersistenceConfiguration.JDBC_USER, "root")
                 .property(PersistenceConfiguration.JDBC_PASSWORD, "")
@@ -66,6 +68,33 @@ public class HibernateHelper extends HelperBase {
         return new GroupRecord(Integer.parseInt(id), data.name(), data.header(), data.footer());
     }
 
+//метод для построения объектов типа ContactData из объектов типа ContactRecord
+    static List<ContactData> convertContactList(List<ContactRecord> records) {
+        List<ContactData> result = new ArrayList<>();
+        for (var record : records){
+            result.add(convert(record));
+        }
+        return result;
+    }
+
+    //из объекта ContactRecord делает объект ContactData
+    private static ContactData convert(ContactRecord record) {
+        return new ContactData()
+                .withId(""+record.id)
+                .withFirstname(record.firstname)
+                .withLastname(record.lastname)
+                .withAddress(record.address);
+    }
+
+    //из объекта ContactData делает объект ContactRecord
+    private static ContactRecord convert(ContactData data) {
+        var id = data.id();
+        if ("".equals(id)) {
+            id="0";
+        }
+        return new ContactRecord(Integer.parseInt(id), data.firstname(), data.lastname(), data.address());
+    }
+
     //вместо языка SQL в запросе используется OQL (object query language):
     //"from GroupRecord" - указываем не таблицу, из которой нужно извлечь данные, а название класса,
     //объекты которого мы хотим получить из БД
@@ -91,4 +120,19 @@ public class HibernateHelper extends HelperBase {
             session.getTransaction().commit();
         });
     }
+
+    public List<ContactData> getContactsInGroup(GroupData group) {
+        return sessionFactory.fromSession(session ->  {
+            return convertContactList(session.find(GroupRecord.class, group.id()).contacts);
+        });
+    }
+/* ИЛИ ТОТ ЖЕ МЕТОД С ПРИНУДИТЕЛЬНОЙ ИНИЦИАЛИЗАЦИЕЙ:
+    public List<ContactData> getContactsInGroup(GroupData group) {
+        return sessionFactory.fromSession(session -> {
+            var groupRecord = session.find(GroupRecord.class, group.id());
+            // Принудительно загружаем коллекцию, пока сессия открыта
+            org.hibernate.Hibernate.initialize(groupRecord.contacts);
+            return convertContactList(groupRecord.contacts);
+        });
+    }*/
 }

@@ -55,6 +55,38 @@ public class ContactCreationTests extends TestBase {
         app.contacts().createContact(contact);
     }
 
+    @Test
+    public void canCreateContactInGroupWithHbm() {
+        var contact = new ContactData()
+                .withFirstname("firstname")
+                .withLastname("lastname")
+                .withPhoto(photoLink());
+        if (app.hbm().getGroupsCountHbm() == 0) {
+            app.hbm().createGroupHbm(new GroupData("", "test group", "test group", "test group"));
+        }
+        var group = app.hbm().getGroupListHbm().get(0);
+
+        var oldRelated = app.hbm().getContactsInGroup(group);
+        app.contacts().createContactWithGroup(contact, group);
+        var newRelated = app.hbm().getContactsInGroup(group);
+        Assertions.assertEquals(oldRelated.size()+1, newRelated.size());
+
+        //compareById — компаратор, который упорядочивает контакты по возрастанию id (от меньшего id  к бОльшему)
+        Comparator<ContactData> compareById = (o1, o2) -> {
+            return Integer.compare(Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));
+        };
+        //сортируем элементы списка, передаем в sort() функцию-компаратор
+        newRelated.sort(compareById);
+
+        var expectedRelated = new ArrayList<>(oldRelated);
+        //созданный контакт в expectedRelated будет иметь id - как у последнего элемента newRelated
+        //при этом все поля, кроме id+ФИ, делаем "", чтобы они не участвовали в сравнении (не указать мы их не можем)
+        expectedRelated.add(contact.withId(newRelated.get(newRelated.size()-1).id()).withEmptyFieldsExceptIdFirstnameLastname());
+        expectedRelated.sort(compareById);
+
+        Assertions.assertEquals(expectedRelated, newRelated);
+    }
+
 
     public static List<ContactData> contactProvider() throws IOException {
         var result = new ArrayList<ContactData>();

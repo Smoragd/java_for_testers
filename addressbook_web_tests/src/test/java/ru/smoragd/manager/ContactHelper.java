@@ -2,7 +2,10 @@ package ru.smoragd.manager;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.Select;
 import ru.smoragd.model.ContactData;
+import ru.smoragd.model.GroupData;
+
 import java.nio.file.Paths;
 import java.time.Year;
 import java.util.ArrayList;
@@ -32,6 +35,19 @@ public class ContactHelper extends HelperBase {
         fillContactForm(contact);
         submitContactCreation();
         returnToMainPage();
+    }
+
+    public void createContactWithGroup(ContactData contact, GroupData group) {
+        openMainPage();
+        initContactCreation();
+        fillContactFormWithoutGroup(contact);
+        selectGroup(group);
+        submitContactCreation();
+        returnToMainPage();
+    }
+
+    private void selectGroup(GroupData group) {
+        new Select(manager.driver.findElement(By.name("new_group"))).selectByValue(group.id());
     }
 
     private void initContactCreation() {
@@ -77,7 +93,30 @@ public class ContactHelper extends HelperBase {
         if (contact.group() != null && !contact.group().isEmpty()) {
             selectContactGroup(By.name("new_group"), contact.group());
         }
+    }
 
+    private void fillContactFormWithoutGroup(ContactData contact) {
+        type(By.name("firstname"), contact.firstname());
+        type(By.name("middlename"), contact.middlename());
+        type(By.name("lastname"), contact.lastname());
+        type(By.name("nickname"), contact.nickname());
+        attach(By.name("photo"), contact.photo());
+        type(By.name("title"), contact.title());
+        type(By.name("company"), contact.company());
+        type(By.name("address"), contact.address());
+        type(By.name("home"), contact.homePhone());
+        type(By.name("mobile"), contact.mobilePhone());
+        type(By.name("work"), contact.workPhone());
+        type(By.name("email"), contact.email());
+        type(By.name("email2"), contact.email2());
+        type(By.name("email3"), contact.email3());
+        type(By.name("homepage"), contact.homepage());
+        selectDateAndMonth(By.name("bday"), contact.bday());
+        selectDateAndMonth(By.name("bmonth"), contact.bmonth());
+        type(By.name("byear"), contact.byear());
+        selectDateAndMonth(By.name("aday"), contact.aday());
+        selectDateAndMonth(By.name("amonth"), contact.amonth());
+        type(By.name("ayear"), contact.ayear());
     }
 
     //Paths.get(file) - превращает строку пути из константы в объект Path;
