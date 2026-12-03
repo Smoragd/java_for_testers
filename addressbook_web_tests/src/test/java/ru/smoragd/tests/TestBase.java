@@ -1,9 +1,9 @@
 package ru.smoragd.tests;
 
+import org.junit.jupiter.api.AfterEach;
 import ru.smoragd.manager.ApplicationManager;
 import org.junit.jupiter.api.BeforeAll;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -25,6 +25,11 @@ public class TestBase {
             app.init(System.getProperty("browser","firefox"), properties);
             // browser options: firefox, chrome, edge
         }
+    }
+
+    @AfterEach
+    void checkDatabaseConsistency() {
+        app.jdbc().checkConsistency();
     }
 
     public static String randomString(int n){
