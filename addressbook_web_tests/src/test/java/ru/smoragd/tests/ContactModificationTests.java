@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Random;
 
+import static ru.smoragd.manager.ContactHelper.*;
+
 public class ContactModificationTests extends TestBase {
 
     @Test
@@ -34,6 +36,34 @@ public class ContactModificationTests extends TestBase {
             return Integer.compare(Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));
         };
         //сортируем элементы списка, передаем в sort() функцию-компаратор
+        newContacts.sort(compareById);
+        expectedList.sort(compareById);
+        Assertions.assertEquals(expectedList, newContacts);
+    }
+
+    @Test
+    void canModifyContactWithHbm() {
+        if (app.hbm().getContactsCountHbm() == 0) {
+            app.hbm().createContactHbm(new ContactData().withFirstname(randomString(10)).withLastname(randomString(15)));
+        }
+        var oldContacts = app.hbm().getContactListHbm();
+        var rnd = new Random();
+        var index = rnd.nextInt(oldContacts.size());
+
+        var testData = new ContactData()
+                .withFirstname("New_firstname")
+                .withLastname("New_lastname")
+                .withBirthdate("12", "December", "2012");
+        app.contacts().modifyContact(oldContacts.get(index), testData);
+
+        var newContacts = app.hbm().getContactListHbm();
+        var expectedList = new ArrayList<>(oldContacts);
+        expectedList.set(index, testData.withId(oldContacts.get(index).id()));
+
+        //compareById — компаратор, который упорядочивает группы по возрастанию id (от меньшего id  к бОльшему)
+        Comparator<ContactData> compareById = (o1, o2) -> {
+            return Integer.compare(Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));
+        };
         newContacts.sort(compareById);
         expectedList.sort(compareById);
         Assertions.assertEquals(expectedList, newContacts);

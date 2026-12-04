@@ -46,7 +46,7 @@ public class HibernateHelper extends HelperBase {
     }
 
 //метод для построения объектов типа GroupData из объектов типа GroupRecord
-    static List<GroupData> convertList(List<GroupRecord> records) {
+    static List<GroupData> converGrouptList(List<GroupRecord> records) {
         List<GroupData> result = new ArrayList<>();
         for (var record : records) {
             result.add(convert(record));
@@ -83,7 +83,9 @@ public class HibernateHelper extends HelperBase {
                 .withId(""+record.id)
                 .withFirstname(record.firstname)
                 .withLastname(record.lastname)
-                .withAddress(record.address);
+                .withAddress(record.address)
+                .withMobilePhone(record.mobilePhone)
+                .withBirthdate(record.bday, record.bmonth,record.byear);
     }
 
     //из объекта ContactData делает объект ContactRecord
@@ -99,7 +101,7 @@ public class HibernateHelper extends HelperBase {
     //"from GroupRecord" - указываем не таблицу, из которой нужно извлечь данные, а название класса,
     //объекты которого мы хотим получить из БД
     public List<GroupData> getGroupListHbm() {
-        return convertList(sessionFactory.fromSession(session -> {
+        return converGrouptList(sessionFactory.fromSession(session -> {
             return session.createQuery("from GroupRecord", GroupRecord.class).list();
         }));
     }
@@ -116,6 +118,29 @@ public class HibernateHelper extends HelperBase {
             session.getTransaction().begin();
             //persist() сохраняет объект из сессии
             session.persist(convert(groupData));
+            //закрытие+сохранение транзакции в БД
+            session.getTransaction().commit();
+        });
+    }
+
+    public List<ContactData> getContactListHbm() {
+        return convertContactList(sessionFactory.fromSession(session -> {
+            return session.createQuery("from ContactRecord", ContactRecord.class).list();
+        }));
+    }
+
+    public long getContactsCountHbm() {
+        return sessionFactory.fromSession(session -> {
+            return session.createQuery("select count (*) from ContactRecord", Long.class).getSingleResult();
+        });
+    }
+
+    public void createContactHbm(ContactData contactData) {
+        sessionFactory.inSession(session -> {
+            //начало транзакции в БД
+            session.getTransaction().begin();
+            //persist() сохраняет объект из сессии
+            session.persist(convert(contactData));
             //закрытие+сохранение транзакции в БД
             session.getTransaction().commit();
         });

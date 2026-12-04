@@ -87,6 +87,37 @@ public class ContactCreationTests extends TestBase {
         Assertions.assertEquals(expectedRelated, newRelated);
     }
 
+    @ParameterizedTest
+    @MethodSource("singleRandomContactProvider")
+    public void canCreateContactWithHbm(ContactData contact) {
+        var oldContacts = app.hbm().getContactListHbm();
+        app.contacts().createContact(contact);
+
+        var newContacts = app.hbm().getContactListHbm();
+
+        Comparator<ContactData> compareById = (o1, o2) -> {
+            return Integer.compare(Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));
+        };
+        newContacts.sort(compareById);
+
+        var maxId = newContacts.get(newContacts.size()-1).id(); //maxId - id последнего элемента newContacts
+        var expectedList = new ArrayList<>(oldContacts);
+        //созданный контакт в expectedList будет иметь id==maxId
+        //при этом остальные поля можно уже не очищать, тк мы можем их читать из БД (но не могли при работе с интерфейсом)
+        expectedList.add(contact.withId(maxId));
+        expectedList.sort(compareById);
+        Assertions.assertEquals(expectedList, newContacts);
+    }
+
+    public static List<ContactData> singleRandomContactProvider() {
+        return List.of(new ContactData()
+                .withFirstname(randomString(10))
+                .withLastname(randomString(15))
+                .withAddress(randomString(20))
+                .withMobilePhone(randomPhone())
+                .withBirthdate(randomDay(), randomMonth(), randomYear())
+        );
+    }
 
     public static List<ContactData> contactProvider() throws IOException {
         var result = new ArrayList<ContactData>();
