@@ -3,6 +3,8 @@ package ru.smoragd.tests;
 import ru.smoragd.model.ContactData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import ru.smoragd.model.GroupData;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Random;
@@ -68,4 +70,73 @@ public class ContactModificationTests extends TestBase {
         expectedList.sort(compareById);
         Assertions.assertEquals(expectedList, newContacts);
     }
+
+    @Test
+    void canAddContactToGroupWithHbm() {
+        if (app.hbm().getContactsCountHbm() == 0) {
+            app.hbm().createContactHbm(new ContactData()
+                    .withFirstname(randomString(10))
+                    .withLastname(randomString(15))
+                    .withBirthdate(randomDay(), randomMonth(), randomYear()));
+        }
+        if (app.hbm().getGroupsCountHbm() == 0) {
+            app.hbm().createGroupHbm(new GroupData().withName(randomString(10)));
+        }
+        var contact = app.hbm().getContactListHbm().get(0);
+        var group = app.hbm().getGroupListHbm().get(0);
+        var contactsInGroup = app.hbm().getContactsInGroup(group);
+        if (contactsInGroup.contains(contact)) {
+            app.contacts().removeContactFromGroup(contact, group);
+        }
+
+        var oldRelated = app.hbm().getContactsInGroup(group);
+        app.contacts().addContactToGroup(contact, group);
+        var newRelated = app.hbm().getContactsInGroup(group);
+        Assertions.assertEquals(oldRelated.size() + 1, newRelated.size());
+
+        Comparator<ContactData> compareById = (o1, o2) -> Integer.compare(
+                Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));
+        newRelated.sort(compareById);
+
+        var expectedRelated = new ArrayList<>(oldRelated);
+        expectedRelated.add(contact);
+        expectedRelated.sort(compareById);
+        Assertions.assertEquals(expectedRelated, newRelated);
+    }
+
+    @Test
+    void canRemoveContactFromGroupWithHbm() {
+        if (app.hbm().getContactsCountHbm() == 0) {
+            app.hbm().createContactHbm(new ContactData().withFirstname(randomString(10)).withLastname(randomString(15)));
+        }
+        if (app.hbm().getGroupsCountHbm() == 0) {
+            app.hbm().createGroupHbm(new GroupData("", "test group", "test group", "test group"));
+        }
+        var contact = app.hbm().getContactListHbm().get(0);
+        var group = app.hbm().getGroupListHbm().get(0);
+
+        // Проверка на наличие контакта в группе. Если нет - то добавляем
+        var contactsInGroup = app.hbm().getContactsInGroup(group);
+        boolean isContactInGroup = contactsInGroup.stream()
+                .anyMatch(c -> c.id().equals(contact.id()));
+        if (!isContactInGroup) {
+            app.hbm().addContactToGroupHbm(contact, group);
+        }
+
+        var oldRelated = app.hbm().getContactsInGroup(group);
+        app.contacts().removeContactFromGroup(contact, group);
+        var newRelated = app.hbm().getContactsInGroup(group);
+        Assertions.assertEquals(oldRelated.size() - 1, newRelated.size());
+
+        Comparator<ContactData> compareById = (o1, o2) -> Integer.compare(
+                Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));
+        newRelated.sort(compareById);
+
+        var expectedRelated = new ArrayList<>(oldRelated);
+        expectedRelated.remove(contact);
+        //expectedRelated.removeIf(c -> c.id().equals(contact.id()));
+        expectedRelated.sort(compareById);
+        Assertions.assertEquals(expectedRelated, newRelated);
+    }
+
 }

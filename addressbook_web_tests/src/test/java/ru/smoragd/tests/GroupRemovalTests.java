@@ -28,7 +28,7 @@ public class GroupRemovalTests extends TestBase {
     @Test
     public void canRemoveGroupWithHbm() {
         if (app.hbm().getGroupsCountHbm() == 0) {
-            app.hbm().createGroupHbm(new GroupData("", "test group", "test group", "test group"));
+            app.hbm().createGroupHbm(new GroupData().withName(randomString(10)));
         }
         var oldGroups = app.hbm().getGroupListHbm();
 
@@ -54,7 +54,7 @@ public class GroupRemovalTests extends TestBase {
     @Test
     public void canRemoveAllGroupsAtOnceWithHbm() {
         if (app.hbm().getGroupsCountHbm() == 0) {
-            app.hbm().createGroupHbm(new GroupData("", "test group", "test group", "test group"));
+            app.hbm().createGroupHbm(new GroupData().withName(randomString(10)));
         }
         app.groups().removeAllGroups();
         Assertions.assertEquals(0, app.hbm().getGroupsCountHbm());

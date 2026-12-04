@@ -160,4 +160,20 @@ public class HibernateHelper extends HelperBase {
             return convertContactList(groupRecord.contacts);
         });
     }*/
+
+    public void addContactToGroupHbm(ContactData contact, GroupData group) {
+        sessionFactory.inSession(session -> {
+            session.getTransaction().begin();
+            // Находим группу и контакт в БД
+            var groupRecord = session.find(GroupRecord.class, Integer.parseInt(group.id()));
+            var contactRecord = session.find(ContactRecord.class, Integer.parseInt(contact.id()));
+            // Инициализируем коллекцию, чтобы Hibernate понял, что мы хотим её изменить
+            org.hibernate.Hibernate.initialize(groupRecord.contacts);
+            // Добавляем контакт в группу через БД
+            groupRecord.contacts.add(contactRecord);
+            // Сохраняем изменения
+            session.persist(groupRecord);
+            session.getTransaction().commit();
+        });
+    }
 }

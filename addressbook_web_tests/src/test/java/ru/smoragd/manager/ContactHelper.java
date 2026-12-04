@@ -159,6 +159,30 @@ public class ContactHelper extends HelperBase {
         returnToMainPage();
     }
 
+    public void addContactToGroup(ContactData contact, GroupData group) {
+        openMainPage();
+        var groupFilter = manager.driver.findElement(By.name("group"));
+        new Select(groupFilter).selectByVisibleText("[all]");//скидываем фильтр групп
+        //new Select(groupFilter).selectByIndex(0);
+
+        click(By.cssSelector(String.format("input[name='selected[]'][value='%s']", contact.id())));
+
+        var select = manager.driver.findElement(By.name("to_group"));
+        new Select(select).selectByValue(group.id());
+
+        click(By.name("add"));
+    }
+
+    public void removeContactFromGroup(ContactData contact, GroupData group) {
+        openMainPage();
+        var groupFilter = manager.driver.findElement(By.name("group"));
+        new Select(groupFilter).selectByValue(group.id());//фильтруем по конкретной группе
+
+        click(By.cssSelector(String.format("input[name='selected[]'][value='%s']", contact.id())));
+
+        click(By.name("remove"));
+    }
+
     private void initContactModification(ContactData contact) {
         // Ищем ссылку, в адресе (href) которой есть edit.php?id=<ID контакта>
         click(By.cssSelector(String.format("a[href='edit.php?id=%s']", contact.id())));

@@ -2,6 +2,7 @@ package ru.smoragd.tests;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import ru.smoragd.model.ContactData;
 import ru.smoragd.model.GroupData;
 import org.junit.jupiter.api.Assertions;
@@ -17,9 +18,11 @@ import static ru.smoragd.manager.ContactHelper.*;
 
 public class ContactCreationTests extends TestBase {
 
-    @BeforeAll
-    public static void createGroupForContacts() {
-        app.groups().createGroup(new GroupData("", GROUP_FOR_CONTACT_CREATION, "header", "footer"));
+    @BeforeEach
+    public void createGroupForContacts() {
+        if (app.hbm().getGroupsCountHbm() == 0) {
+            app.hbm().createGroupHbm(new GroupData().withName(GROUP_FOR_CONTACT_CREATION));
+        }
     }
 
     @ParameterizedTest
@@ -60,7 +63,7 @@ public class ContactCreationTests extends TestBase {
         var contact = new ContactData()
                 .withFirstname("firstname")
                 .withLastname("lastname")
-                .withPhoto(photoLink());
+                .withBirthdate("12", "December", "2012");
         if (app.hbm().getGroupsCountHbm() == 0) {
             app.hbm().createGroupHbm(new GroupData("", "test group", "test group", "test group"));
         }
@@ -78,10 +81,10 @@ public class ContactCreationTests extends TestBase {
         //сортируем элементы списка, передаем в sort() функцию-компаратор
         newRelated.sort(compareById);
 
+        var maxId = newRelated.get(newRelated.size()-1).id(); //maxId - id последнего элемента newRelated
         var expectedRelated = new ArrayList<>(oldRelated);
         //созданный контакт в expectedRelated будет иметь id - как у последнего элемента newRelated
-        //при этом все поля, кроме id+ФИ, делаем "", чтобы они не участвовали в сравнении (не указать мы их не можем)
-        expectedRelated.add(contact.withId(newRelated.get(newRelated.size()-1).id()).withEmptyFieldsExceptIdFirstnameLastname());
+        expectedRelated.add(contact.withId(maxId));
         expectedRelated.sort(compareById);
 
         Assertions.assertEquals(expectedRelated, newRelated);
