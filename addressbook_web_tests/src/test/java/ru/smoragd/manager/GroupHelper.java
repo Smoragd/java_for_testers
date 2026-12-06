@@ -1,5 +1,6 @@
 package ru.smoragd.manager;
 
+import org.openqa.selenium.WebElement;
 import ru.smoragd.model.GroupData;
 import org.openqa.selenium.By;
 import java.util.ArrayList;
@@ -82,11 +83,21 @@ public class GroupHelper extends HelperBase {
         click(By.cssSelector(String.format("input[value='%s']", group.id())));
     }
 
-    private void selectAllGroups() {
+/*    private void selectAllGroups() {
         var checkboxes = manager.driver.findElements(By.name("selected[]"));
         for (var checkbox : checkboxes) {
             checkbox.click();
         }
+    }*/
+//метод selectAllGroups() с циклом можно заменить на код в функциональном стиле:
+    private void selectAllGroups() {
+        //для каждого элемента списка checkboxes будет вызван метод click(), описанный в классе WebElement
+/*        var checkboxes = manager.driver.findElements(By.name("selected[]"));
+        checkboxes.forEach(checkbox -> {checkbox.click();});*/
+        //две строки можно коротко записать так, убрав переменную и заменив лямбда-выражение ссылкой на метод:
+        manager.driver
+                .findElements(By.name("selected[]"))
+                .forEach(WebElement::click);
     }
 
     private void removeSelectedGroups() {
