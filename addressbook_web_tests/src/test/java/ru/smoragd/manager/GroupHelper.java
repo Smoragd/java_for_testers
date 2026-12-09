@@ -5,6 +5,7 @@ import ru.smoragd.model.GroupData;
 import org.openqa.selenium.By;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class GroupHelper extends HelperBase {
 
@@ -111,14 +112,22 @@ public class GroupHelper extends HelperBase {
 
     public List<GroupData> getList() {
         openGroupsPage();
-        var groups = new ArrayList<GroupData>();
+//        var groups = new ArrayList<GroupData>();
         var spans = manager.driver.findElements(By.cssSelector("span.group"));//ищем по элементам span с классом group
-        for (var span : spans) {
+        return spans.stream()
+                .map(span -> {
+                    var name = span.getText();
+                    var checkbox = span.findElement(By.name("selected[]"));
+                    var id = checkbox.getAttribute("value");
+                    return new GroupData().withId(id).withName(name);
+                 })
+                .collect(Collectors.toList());
+/*        for (var span : spans) {
             var name = span.getText();
             var checkbox = span.findElement(By.name("selected[]"));
             var id = checkbox.getAttribute("value");
             groups.add(new GroupData().withId(id).withName(name));
         }
-        return groups;
+        return groups;*/
     }
 }

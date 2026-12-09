@@ -10,6 +10,7 @@ import ru.smoragd.model.GroupData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class HibernateHelper extends HelperBase {
 
@@ -46,12 +47,16 @@ public class HibernateHelper extends HelperBase {
     }
 
 //метод для построения объектов типа GroupData из объектов типа GroupRecord
-    static List<GroupData> converGrouptList(List<GroupRecord> records) {
-        List<GroupData> result = new ArrayList<>();
+    static List<GroupData> convertGrouptList(List<GroupRecord> records) {
+        //из списка строим поток stream()
+        //функция-трансформатор map(): к каждой группе g применяем convert() и собираем в список через collect()
+        return records.stream().map(g -> convert(g)).collect(Collectors.toList());
+        //можно записать короче: return records.stream().map(HibernateHelper::convert).collect(Collectors.toList());
+/*        List<GroupData> result = new ArrayList<>();
         for (var record : records) {
             result.add(convert(record));
         }
-        return result;
+        return result;*/
     }
 
     //из объекта GroupRecord делает объект GroupData
@@ -70,11 +75,13 @@ public class HibernateHelper extends HelperBase {
 
 //метод для построения объектов типа ContactData из объектов типа ContactRecord
     static List<ContactData> convertContactList(List<ContactRecord> records) {
-        List<ContactData> result = new ArrayList<>();
+        return records.stream().map(c -> convert(c)).collect(Collectors.toList());
+        //можно записать короче: return records.stream().map(HibernateHelper::convert).collect(Collectors.toList());
+/*        List<ContactData> result = new ArrayList<>();
         for (var record : records){
             result.add(convert(record));
         }
-        return result;
+        return result;*/
     }
 
     //из объекта ContactRecord делает объект ContactData
@@ -101,7 +108,7 @@ public class HibernateHelper extends HelperBase {
     //"from GroupRecord" - указываем не таблицу, из которой нужно извлечь данные, а название класса,
     //объекты которого мы хотим получить из БД
     public List<GroupData> getGroupListHbm() {
-        return converGrouptList(sessionFactory.fromSession(session -> {
+        return convertGrouptList(sessionFactory.fromSession(session -> {
             return session.createQuery("from GroupRecord", GroupRecord.class).list();
         }));
     }

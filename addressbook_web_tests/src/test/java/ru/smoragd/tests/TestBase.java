@@ -10,6 +10,9 @@ import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.util.Properties;
 import java.util.Random;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class TestBase {
 
@@ -34,13 +37,19 @@ public class TestBase {
 
     public static String randomString(int n){
         var rnd = new Random();
-        var result = "";
+        Supplier<Integer> randomNumber = () -> rnd.nextInt(26);
+        var result = Stream.generate(randomNumber)
+                .limit(n)
+                .map(i -> ('a'+i)) //функция-трансформатор из числа создает код буквы (символа)
+                .map(i -> Character.toString(i)) //функция-трансформатор из кода символа строит сам символ
+                .collect(Collectors.joining()); //функция собирает отдельные символы в единую строку
+/*        var result = "";
         for (int i = 0; i < n; i++) {
             result = result + (char)('a' + rnd.nextInt(26));
-            //rnd.nextInt(27) - случайное число от 0 до 25;
+            //rnd.nextInt(26) - случайное число от 0 до 25;
             // ('a' + rnd.nextInt(26)) - номер символа от 97('a'+0) до 122('a'+25);
             // (char)('a' + rnd.nextInt(26)) - предобразование номера символа в сам символ под этим номером
-        }
+        }*/
         return result;
     }
 
