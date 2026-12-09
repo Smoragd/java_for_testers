@@ -4,7 +4,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class CollectionTests {
 
@@ -22,7 +24,7 @@ public class CollectionTests {
     }
 
     @Test
-    void listTests(){
+    void listTests(){ //тесты для списков
         //пустой список - требует указания типа данных и ручного заполнения элементов:
         //var list = new ArrayList<String>();
         //Assertions.assertEquals(0, list.size());
@@ -51,5 +53,30 @@ public class CollectionTests {
         list.add(2, "d");
         list.remove("d"); // удаление по значению
         Assertions.assertEquals("c", list.get(2));
+    }
+
+    @Test
+    void setTests(){ //тесты для множества
+        //var set = Set.of("a","b","c","a");
+        //создаем список и копируем в множество - элемент "а" скопировался один раз, в списке будет 3 уникальных элемента
+        //Set.of и Set.copyOf возвращают немодифицируемый список. Чтобы редактировать - нужно вызвать конструктор HashSet<>
+        //var set = Set.copyOf(List.of("a","b","c","a"));
+        var set = new HashSet<>(List.of("a","b","c","a"));
+        Assertions.assertEquals(3, set.size());
+
+
+        //способы получения элементов множества:
+        //Object[] array = set.toArray(); //1. преобразовать множество в массив и взять элемент с определенным индексом
+        //Object element = array[1];
+        //set.iterator().next(); //2. вернется какой-то произвольный элемент множества
+        var element = set.stream().findAny().get(); //3. преобразовать в поток и взять any элемент или findFirst() - первый
+        System.out.println("element =  " + element);
+
+        //добавление элементов в множество:
+        set.add("d");
+        Assertions.assertEquals(4, set.size());
+
+        set.add("b");//добавляем дублирующий элемент - размер множества не меняется
+        Assertions.assertEquals(4, set.size());
     }
 }

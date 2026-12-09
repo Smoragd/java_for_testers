@@ -53,8 +53,8 @@ public class ContactModificationTests extends TestBase {
         var index = rnd.nextInt(oldContacts.size());
 
         var testData = new ContactData()
-                .withFirstname("New_firstname")
-                .withLastname("New_lastname")
+                .withFirstname("New_firstname"+index)
+                .withLastname("New_lastname"+index)
                 .withBirthdate("12", "December", "2012");
         app.contacts().modifyContact(oldContacts.get(index), testData);
 

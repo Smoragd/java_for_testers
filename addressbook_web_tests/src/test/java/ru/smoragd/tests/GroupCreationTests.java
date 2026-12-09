@@ -11,7 +11,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class GroupCreationTests extends TestBase {
@@ -112,7 +114,7 @@ public class GroupCreationTests extends TestBase {
 
     @ParameterizedTest
     @MethodSource("randomGroupProvider")
-    public void canCreateGroupWithJdbcOrHbm(GroupData group) {
+    public void canCreateGroupWithJdbcOrHbmOld(GroupData group) {
         //var oldGroups = app.jdbc().getGroupListJdbc();
         var oldGroups = app.hbm().getGroupListHbm();
 
@@ -121,7 +123,8 @@ public class GroupCreationTests extends TestBase {
 //Проверка совпадения нового списка групп в БД с ожидаемым списком групп в БД:
         //var newGroups = app.jdbc().getGroupListJdbc();
         var newGroups = app.hbm().getGroupListHbm();
-        //compareById — компаратор, который упорядочивает группы по возрастанию id (от меньшего id  к бОльшему)
+
+      //1.) compareById — компаратор, который упорядочивает группы по возрастанию id (от меньшего id  к бОльшему)
         Comparator<GroupData> compareById = (o1, o2) -> {
             return Integer.compare(Integer.parseInt(o1.id()), Integer.parseInt(o2.id()));
         };
@@ -149,6 +152,37 @@ public class GroupCreationTests extends TestBase {
         dbGroupsForUiComparison.sort(compareById);
         // 4. Сравниваем
         Assertions.assertEquals(dbGroupsForUiComparison, newUiGroups);
+    }
+
+    @ParameterizedTest
+    @MethodSource("randomGroupProvider")
+    public void canCreateGroupWithHbmFunctional(GroupData group) {
+        var oldGroups = app.hbm().getGroupListHbm();
+        app.groups().createGroup(group);
+
+//Проверка совпадения нового списка групп в БД с ожидаемым списком групп в БД:
+        var newGroups = app.hbm().getGroupListHbm();
+        //newGroups преобразуем в поток и находим в нем новую группу (которая не содержится в oldGroups)
+        var extraGroups = newGroups.stream()
+                .filter(g -> !oldGroups.contains(g))
+                .collect(Collectors.toList());
+        var newId = extraGroups.get(0).id(); //получили id новой группы, которой не было в старом списке
+
+        var expectedList = new ArrayList<>(oldGroups);
+        //созданная группа в expectedList будет иметь id==newId
+        //при этом хэдер и футер можно уже не очищать, тк мы можем их читать из БД (но не могли при работе с интерфейсом)
+        expectedList.add(group.withId(newId));
+        Assertions.assertEquals(Set.copyOf(expectedList), Set.copyOf(newGroups));
+
+//Проверка совпадения списка групп в интерфейсе с ожидаемым списком групп в БД:
+        var newUiGroups = app.groups().getList();
+        // Приводим БД-список к виду UI: очищаем header и footer
+        var dbGroupsForUiComparison = new ArrayList<GroupData>();
+        for (var g : newGroups) {
+            dbGroupsForUiComparison.add(g.withHeader("").withFooter(""));
+        }
+        // Сравниваем
+        Assertions.assertEquals(Set.copyOf(dbGroupsForUiComparison), Set.copyOf(newUiGroups));
     }
 
     @ParameterizedTest
