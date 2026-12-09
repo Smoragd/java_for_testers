@@ -15,6 +15,11 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.function.Supplier;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import static ru.smoragd.manager.ContactHelper.*;
 import static ru.smoragd.tests.TestBase.randomString;
 
@@ -59,29 +64,50 @@ public class Generator {
         }
     }
 
+    private Object generateData(Supplier<Object> dataSupplier) {
+        //collect() - собирает элементы из потока и формирует список
+        return Stream.generate(dataSupplier).limit(count).collect(Collectors.toList());
+/*        var result = new ArrayList<Object>();
+        for (int i = 0; i < count; i++) {
+            result.add(dataSupplier.get());
+        }
+        return result;*/
+    }
+
     private Object generateGroups() {
-        var result = new ArrayList<GroupData>();
+        return generateData(() -> new GroupData()
+                .withName(randomString(10))
+                .withHeader(randomString(15))
+                .withFooter(randomString(20)));
+/*        var result = new ArrayList<GroupData>();
         for (int i = 0; i < count; i++) {
             result.add(new GroupData()
                     .withName(randomString(i+10))
                     .withHeader(randomString(i+10))
                     .withFooter(randomString(i+10)));
         }
-        return result;
+        return result;*/
     }
 
     private Object generateContacts() {
-        var result = new ArrayList<ContactData>();
+        return generateData(() -> new ContactData("", randomString(10), randomString(10), randomString(10),
+                randomString(10), photoLink(), randomString(10),
+                randomString(10), randomString(10), randomPhone(),
+                randomPhone(), randomPhone(), randomString(10),
+                randomString(10), randomString(10), randomString(10),
+                randomDay(),randomMonth(),randomYear(),
+                randomDay(),randomMonth(),randomYear(),GROUP_FOR_CONTACT_CREATION));
+/*        var result = new ArrayList<ContactData>();
         for (int i = 0; i < count; i++) {
             result.add(new ContactData("", randomString(i+10), randomString(i+10), randomString(i+10),
                     randomString(i+10), photoLink(), randomString(i+10),
-                    randomString(i+10), randomString(i+10),randomPhone(),
-                    randomPhone(),randomPhone(), randomString(i+10),
+                    randomString(i+10), randomString(i+10), randomPhone(),
+                    randomPhone(), randomPhone(), randomString(i+10),
                     randomString(i+10), randomString(i+10), randomString(i+10),
                     randomDay(),randomMonth(),randomYear(),
                     randomDay(),randomMonth(),randomYear(),GROUP_FOR_CONTACT_CREATION));
         }
-        return result;
+        return result;*/
     }
 
     private void save(Object data) throws IOException {

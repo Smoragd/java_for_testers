@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 public class GroupCreationTests extends TestBase {
 
@@ -69,11 +71,13 @@ public class GroupCreationTests extends TestBase {
         return result;
     }
 
-    public static List<GroupData> singleRandomGroupProvider() {
-        return List.of(new GroupData()
-                .withName(randomString(10))
-                .withHeader(randomString(20))
-                .withFooter(randomString(30)));
+//переписали генератор в функциональном стиле
+    public static Stream<GroupData> randomGroupProvider() {
+        Supplier<GroupData> randomGroup = () -> new GroupData()
+                                                .withName(randomString(10))
+                                                .withHeader(randomString(20))
+                                                .withFooter(randomString(30));
+        return Stream.generate(randomGroup).limit(3); //создается 3 рандомных группы
     }
 
     public static List<GroupData> negativeGroupProvider() {
@@ -107,7 +111,7 @@ public class GroupCreationTests extends TestBase {
     }
 
     @ParameterizedTest
-    @MethodSource("singleRandomGroupProvider")
+    @MethodSource("randomGroupProvider")
     public void canCreateGroupWithJdbcOrHbm(GroupData group) {
         //var oldGroups = app.jdbc().getGroupListJdbc();
         var oldGroups = app.hbm().getGroupListHbm();
