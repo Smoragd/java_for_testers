@@ -3,10 +3,7 @@ package ru.smoragd.collections;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class CollectionTests {
 
@@ -55,6 +52,7 @@ public class CollectionTests {
         Assertions.assertEquals("c", list.get(2));
     }
 
+    //множества set
     @Test
     void setTests(){ //тесты для множества
         //var set = Set.of("a","b","c","a");
@@ -78,5 +76,18 @@ public class CollectionTests {
 
         set.add("b");//добавляем дублирующий элемент - размер множества не меняется
         Assertions.assertEquals(4, set.size());
+    }
+
+    //словари или ассоциативные массивы Map
+    @Test
+    void testMap(){
+        var digits = new HashMap<Character,String>();
+        digits.put('1',"one");
+        digits.put('2',"two");
+        digits.put('3',"three");
+        Assertions.assertEquals("one", digits.get('1'));
+
+        digits.put('1',"один"); //ключ в словаре не может повторяться, повторное назначение сотрет предыдущее
+        Assertions.assertEquals("один", digits.get('1'));
     }
 }

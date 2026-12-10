@@ -8,9 +8,7 @@ import ru.smoragd.model.GroupData;
 
 import java.nio.file.Paths;
 import java.time.Year;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import static ru.smoragd.tests.TestBase.randomFileInResources;
 
@@ -262,10 +260,40 @@ public class ContactHelper extends HelperBase {
         return "+7" + number;
     }
 
+    //для конкретного контакта
     public String getPhones(ContactData contact) {
         return manager.driver.findElement(By.xpath(
                 //ищем инпут по id, поднимаемся на 2 уровня вверх (дважды по /../) в строку -> в строке ищем ячейку №6
                 String.format("//input[@id='%s']/../../td[6]", contact.id())))
+                .getText();
+    }
+
+    //для всех контактов
+    public Map<String, String> getPhones() {
+        var result = new HashMap<String, String>();
+        List<WebElement> rows = manager.driver.findElements(By.name("entry"));//ищем все строки контактов в интерфейсе
+        for (WebElement row : rows) {
+            //в каждой строке ищем чекбокс по "input" и берем у чекбокса значение "value"="id"
+            var id = row.findElement(By.tagName("input")).getAttribute("value");
+            //в каждой строке ищем ячейку №6 (то есть index=5) и берем у нее текст
+            var phones = row.findElements(By.tagName("td")).get(5).getText();
+            //помещаем в словарь соответствие между id и указанными телефонами
+            result.put(id, phones);
+        }
+        return result;
+    }
+
+    public String getAddress(ContactData contact) {
+        return manager.driver.findElement(By.xpath(
+                //ищем инпут по id, поднимаемся на 2 уровня вверх (дважды по /../) в строку -> в строке ищем ячейку №4
+                String.format("//input[@id='%s']/../../td[4]", contact.id())))
+                .getText();
+    }
+
+    public String getEmails(ContactData contact) {
+        return manager.driver.findElement(By.xpath(
+                //ищем инпут по id, поднимаемся на 2 уровня вверх (дважды по /../) в строку -> в строке ищем ячейку №5
+                String.format("//input[@id='%s']/../../td[5]", contact.id())))
                 .getText();
     }
 }

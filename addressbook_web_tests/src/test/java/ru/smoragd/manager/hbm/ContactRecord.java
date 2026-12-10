@@ -40,6 +40,9 @@ public class ContactRecord {
         this.firstname = firstname;
         this.lastname = lastname;
         this.address = address;
+        this.email = email;
+        this.email2 = email2;
+        this.email3 = email3;
     }
 
 }
