@@ -91,7 +91,9 @@ public class HibernateHelper extends HelperBase {
                 .withFirstname(record.firstname)
                 .withLastname(record.lastname)
                 .withAddress(record.address)
+                .withHomePhone(record.homePhone)
                 .withMobilePhone(record.mobilePhone)
+                .withWorkPhone(record.workPhone)
                 .withBirthdate(record.bday, record.bmonth,record.byear);
     }
 

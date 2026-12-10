@@ -37,8 +37,8 @@ public class TestBase {
 
     public static String randomString(int n){
         var rnd = new Random();
-        Supplier<Integer> randomNumber = () -> rnd.nextInt(26);
-        var result = Stream.generate(randomNumber)
+        Supplier<Integer> randomNumbers = () -> rnd.nextInt(26);
+        var result = Stream.generate(randomNumbers)
                 .limit(n)
                 .map(i -> ('a'+i)) //функция-трансформатор из числа создает код буквы (символа)
                 .map(i -> Character.toString(i)) //функция-трансформатор из кода символа строит сам символ

@@ -261,4 +261,11 @@ public class ContactHelper extends HelperBase {
         String number = String.valueOf(1000000000L + rnd.nextInt(900000000));
         return "+7" + number;
     }
+
+    public String getPhones(ContactData contact) {
+        return manager.driver.findElement(By.xpath(
+                //ищем инпут по id, поднимаемся на 2 уровня вверх (дважды по /../) в строку -> в строке ищем ячейку №6
+                String.format("//input[@id='%s']/../../td[6]", contact.id())))
+                .getText();
+    }
 }

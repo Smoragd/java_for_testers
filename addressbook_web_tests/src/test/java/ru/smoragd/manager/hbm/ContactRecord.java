@@ -13,8 +13,12 @@ public class ContactRecord {
     public String firstname;
     public String lastname;
     public String address;
+    @Column(name="home")
+    public String homePhone = " ";
     @Column(name="mobile")
     public String mobilePhone = " ";
+    @Column(name="work")
+    public String workPhone = " ";
     public String bday;
     public String bmonth;
     public String byear;
@@ -22,8 +26,6 @@ public class ContactRecord {
     public String nickname = " ";
     public String company = " ";
     public String title = " ";
-    public String home = " ";
-    public String work = " ";
     public String fax = " ";
     public String email = " ";
     public String email2 = " ";

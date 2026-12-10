@@ -51,4 +51,16 @@ public class JdbcHelper extends HelperBase {
             throw new RuntimeException(e);
         }
     }
+
+    public void cleanCorruptedData() {
+        try (var conn = DriverManager.getConnection("jdbc:mysql://localhost/addressbook", "root", "");
+             var statement = conn.createStatement())
+        {   // Удаляем из address_in_groups те связи, для которых нет контакта в addressbook
+            statement.executeUpdate(
+                    "DELETE FROM address_in_groups WHERE id NOT IN (SELECT id FROM addressbook)"
+            );
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

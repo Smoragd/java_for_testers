@@ -37,6 +37,9 @@ public class ApplicationManager {
             driver.get(properties.getProperty("web.baseUrl"));
             driver.manage().window().setSize(new Dimension(989, 692));
             session().login(properties.getProperty("web.usename"), properties.getProperty("web.password"));
+
+            // чистим базу от грязи сразу после подключения к ней
+            jdbc().cleanCorruptedData();
         }
     }
 

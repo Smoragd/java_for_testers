@@ -72,9 +72,21 @@ public record ContactData(String id,
                 bday,bmonth,byear,this.aday,this.amonth,this.ayear, this.group);
     }
 
+    public ContactData withHomePhone(String homePhone) {
+        return new ContactData(this.id, this.firstname, this.middlename, this.lastname, this.nickname, this.photo, this.title, this.company,
+                this.address, homePhone, this.mobilePhone, this.workPhone, this.email, this.email2, this.email3, this.homepage,
+                this.bday,this.bmonth,this.byear,this.aday,this.amonth,this.ayear, this.group);
+    }
+
     public ContactData withMobilePhone(String mobilePhone) {
         return new ContactData(this.id, this.firstname, this.middlename, this.lastname, this.nickname, this.photo, this.title, this.company,
                 this.address, this.homePhone, mobilePhone, this.workPhone, this.email, this.email2, this.email3, this.homepage,
+                this.bday,this.bmonth,this.byear,this.aday,this.amonth,this.ayear, this.group);
+    }
+
+    public ContactData withWorkPhone(String workPhone) {
+        return new ContactData(this.id, this.firstname, this.middlename, this.lastname, this.nickname, this.photo, this.title, this.company,
+                this.address, this.homePhone, this.mobilePhone, workPhone, this.email, this.email2, this.email3, this.homepage,
                 this.bday,this.bmonth,this.byear,this.aday,this.amonth,this.ayear, this.group);
     }
 
