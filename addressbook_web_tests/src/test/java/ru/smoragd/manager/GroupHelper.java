@@ -17,6 +17,8 @@ public class GroupHelper extends HelperBase {
         if (!manager.isElementPresent(By.name("new"))) {
             click(By.linkText("groups"));
         }
+        //обновляем страницу, чтобы подтянуть свежие данные из БД
+        manager.driver.navigate().refresh();
     }
 
     private void returnToGroupsPage() {

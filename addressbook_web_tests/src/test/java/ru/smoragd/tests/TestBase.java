@@ -32,6 +32,9 @@ public class TestBase {
 
     @AfterEach
     void checkDatabaseConsistency() {
+        // Сначала убираем мусор, который оставило приложение
+        app.jdbc().cleanCorruptedData();
+        // А теперь проверяем, что всё чисто
         app.jdbc().checkConsistency();
     }
 

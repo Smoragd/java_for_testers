@@ -3,12 +3,16 @@ package ru.smoragd.manager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import ru.smoragd.model.ContactData;
 import ru.smoragd.model.GroupData;
 
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.time.Year;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static ru.smoragd.tests.TestBase.randomFileInResources;
 
@@ -58,7 +62,7 @@ public class ContactHelper extends HelperBase {
         }
     }
 
-    private void returnToMainPage() {
+    public void returnToMainPage() {
         click(By.linkText("home page"));
     }
 
@@ -182,6 +186,13 @@ public class ContactHelper extends HelperBase {
     }
 
     private void initContactModification(ContactData contact) {
+        openMainPage();
+        manager.driver.navigate().refresh();
+        //сбрасываем фильтры
+        var groupFilter = manager.driver.findElement(By.name("group"));
+        new Select(groupFilter).selectByVisibleText("[all]");
+        // Ждем до 5 секунд, пока ссылка для редактирования появится на странице
+        var wait = new WebDriverWait(manager.driver, Duration.ofSeconds(5));
         // Ищем ссылку, в адресе (href) которой есть edit.php?id=<ID контакта>
         click(By.cssSelector(String.format("a[href='edit.php?id=%s']", contact.id())));
     }
@@ -260,16 +271,36 @@ public class ContactHelper extends HelperBase {
         return "+7" + number;
     }
 
-    //для конкретного контакта
-    public String getPhones(ContactData contact) {
+    //для конкретного контакта на главной странице
+    public String getPhonesMain(ContactData contact) {
+        openMainPage();
+        manager.driver.navigate().refresh();
         return manager.driver.findElement(By.xpath(
                 //ищем инпут по id, поднимаемся на 2 уровня вверх (дважды по /../) в строку -> в строке ищем ячейку №6
+                //из ячейки №6 берем текст (телефоны) и обрезаем возможные пробелы по краям
                 String.format("//input[@id='%s']/../../td[6]", contact.id())))
-                .getText();
+                .getText().trim();
     }
 
-    //для всех контактов
-    public Map<String, String> getPhones() {
+    //для конкретного контакта на странице редактирования контакта
+    public String getPhonesModification(ContactData contact) {
+        initContactModification(contact);
+        //находим инпуты по name и берем введенные в них значения, обрезая возможные проблеы по краям
+        String home = manager.driver.findElement(By.name("home")).getDomProperty("value").trim();
+        String mobile = manager.driver.findElement(By.name("mobile")).getDomProperty("value").trim();
+        String work = manager.driver.findElement(By.name("work")).getDomProperty("value").trim();
+        //собираем поток, фильтруем пустые, склеиваем через разделитель перенос строки
+        var result = Stream.of(home, mobile, work)
+                .filter(s -> s != null && !s.isEmpty())
+                .collect(Collectors.joining("\n"));
+        openMainPage();
+        return result;
+    }
+
+    //для ВСЕХ контактов на главной странице
+    public Map<String, String> getPhonesMain() {
+        openMainPage();
+        manager.driver.navigate().refresh();
         var result = new HashMap<String, String>();
         List<WebElement> rows = manager.driver.findElements(By.name("entry"));//ищем все строки контактов в интерфейсе
         for (WebElement row : rows) {
@@ -283,17 +314,53 @@ public class ContactHelper extends HelperBase {
         return result;
     }
 
-    public String getAddress(ContactData contact) {
+    //для конкретного контакта на главной странице
+    public String getAddressMain(ContactData contact) {
+        openMainPage();
+        manager.driver.navigate().refresh();
         return manager.driver.findElement(By.xpath(
                 //ищем инпут по id, поднимаемся на 2 уровня вверх (дважды по /../) в строку -> в строке ищем ячейку №4
+                //из ячейки №4 берем текст (адрес)
                 String.format("//input[@id='%s']/../../td[4]", contact.id())))
-                .getText();
+                .getText().trim();
     }
 
-    public String getEmails(ContactData contact) {
+    //для конкретного контакта на странице редактирования контакта
+    public String getAddressModification(ContactData contact) {
+        initContactModification(contact);
+        //находим инпуты по name и берем введенные в них значения
+        String address = manager.driver.findElement(By.name("address")).getDomProperty("value").trim();
+        //собираем поток, фильтруем пустые, склеиваем через разделитель перенос строки
+        var result = Stream.of(address)
+                .filter(s -> s != null && !s.isEmpty())
+                .collect(Collectors.joining("\n"));
+        openMainPage();
+        return result;
+    }
+
+    //для конкретного контакта на главной странице
+    public String getEmailsMain(ContactData contact) {
+        openMainPage();
+        manager.driver.navigate().refresh();
         return manager.driver.findElement(By.xpath(
                 //ищем инпут по id, поднимаемся на 2 уровня вверх (дважды по /../) в строку -> в строке ищем ячейку №5
+                //из ячейки №5 берем текст (имейлы)
                 String.format("//input[@id='%s']/../../td[5]", contact.id())))
-                .getText();
+                .getText().trim();
+    }
+
+    //для конкретного контакта на странице редактирования контакта
+    public String getEmailsModification(ContactData contact) {
+        initContactModification(contact);
+        //находим инпуты по name и берем введенные в них значения
+        String email = manager.driver.findElement(By.name("email")).getDomProperty("value").trim();
+        String email2 = manager.driver.findElement(By.name("email2")).getDomProperty("value").trim();
+        String email3 = manager.driver.findElement(By.name("email3")).getDomProperty("value").trim();
+        //собираем поток, фильтруем пустые, склеиваем через разделитель перенос строки
+        var result = Stream.of(email, email2, email3)
+                .filter(s -> s != null && !s.isEmpty())
+                .collect(Collectors.joining("\n"));
+        openMainPage();
+        return result;
     }
 }

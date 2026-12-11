@@ -97,16 +97,37 @@ public class HibernateHelper extends HelperBase {
                 .withHomePhone(record.homePhone)
                 .withMobilePhone(record.mobilePhone)
                 .withWorkPhone(record.workPhone)
-                .withBirthdate(record.bday, record.bmonth,record.byear);
+                //если в БД null, подставляем значения по умолчанию для интерфейса
+                .withBirthdate(
+                        record.bday == null ? "0" : record.bday,
+                        record.bmonth == null ? "-" : record.bmonth,
+                        record.byear == null ? "" : record.byear);
     }
 
     //из объекта ContactData делает объект ContactRecord
     private static ContactRecord convert(ContactData data) {
+        var record = new ContactRecord();
+
         var id = data.id();
         if ("".equals(id)) {
             id="0";
         }
-        return new ContactRecord(Integer.parseInt(id), data.firstname(), data.lastname(), data.address());
+        record.id = Integer.parseInt(id);
+        record.firstname = data.firstname();
+        record.lastname = data.lastname();
+        record.address = data.address();
+        record.homePhone = data.homePhone();
+        record.mobilePhone = data.mobilePhone();
+        record.workPhone = data.workPhone();
+        record.email = data.email();
+        record.email2 = data.email2();
+        record.email3 = data.email3();
+        //если пусто, передаем null
+        record.bday = (data.bday() == null || data.bday().isEmpty()) ? null : data.bday();
+        record.bmonth = (data.bmonth() == null || data.bmonth().isEmpty()) ? null : data.bmonth();
+        record.byear = (data.byear() == null || data.byear().isEmpty()) ? null : data.byear();
+
+        return record;
     }
 
     //вместо языка SQL в запросе используется OQL (object query language):
