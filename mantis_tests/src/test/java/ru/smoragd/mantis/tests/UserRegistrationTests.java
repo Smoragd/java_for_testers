@@ -33,11 +33,35 @@ public class UserRegistrationTests extends TestBase{
 
     @Test
     void canRegisterUserByAdmin() {
-        //создаем юзера (email) в James
         var username = randomString(8);
         var email = String.format("%s@localhost", username);
         var password = "password";
+        //создаем юзера (email) в James через интерфейс командной строки
         app.jamesCli().addUser(email, password);
+
+        app.userRegistration().initUserRegistrationByAdmin(username, email);
+
+        var messages = app.mail().receive(email, password, Duration.ofSeconds(10));
+        var url = extractUrl(messages.get(0).content());
+
+        app.userRegistration().completeUserRegistration(url, username, password);
+
+        app.http().login(username, password);
+        Assertions.assertTrue(app.http().isLoggedIn());
+    }
+
+    @Test
+    void canRegisterUserByAdminApi() {
+        var username = randomString(8);
+        var email = String.format("%s@localhost", username);
+        var password = "password";
+        //создаем юзера (email) в James через API - удаленный программный интерфейс
+        app.jamesApi().addUser(email, password);
+        System.out.println("Создан пользователь в James: " + email);
+
+        //проверяем, что юзер реально появился в списке James
+        var users = app.jamesApi().listUsers();
+        Assertions.assertTrue(users.contains(email), "Пользователь " + email + " не найден в списке James");
 
         app.userRegistration().initUserRegistrationByAdmin(username, email);
 

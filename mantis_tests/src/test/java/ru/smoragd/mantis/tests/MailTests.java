@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.util.regex.Pattern;
 
 import static ru.smoragd.mantis.common.CommonFunctions.extractUrl;
+import static ru.smoragd.mantis.common.CommonFunctions.randomString;
 
 public class MailTests extends TestBase {
 
@@ -20,6 +21,13 @@ public class MailTests extends TestBase {
     @Test
     void canDrainInbox() {
         app.mail().drain("user1@localhost", "password");
+        var count = app.mail().getMessageCount("user1@localhost", "password");
+        Assertions.assertEquals(0, count);
+    }
+
+    @Test
+    void canDrainInboxApi() {
+        app.jamesApi().drainMailbox("user1@localhost", "INBOX");
         var count = app.mail().getMessageCount("user1@localhost", "password");
         Assertions.assertEquals(0, count);
     }
