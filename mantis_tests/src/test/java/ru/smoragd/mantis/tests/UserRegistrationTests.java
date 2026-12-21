@@ -4,8 +4,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
-import java.util.regex.Pattern;
 
+import static ru.smoragd.mantis.common.CommonFunctions.extractUrl;
 import static ru.smoragd.mantis.common.CommonFunctions.randomString;
 
 public class UserRegistrationTests extends TestBase{
@@ -15,26 +15,37 @@ public class UserRegistrationTests extends TestBase{
         var username = randomString(8);
         var email = String.format("%s@localhost", username);
         var password = "password";
-
         //создаем пользователя (адрес) на почтовом сервере с этим email (JamesHelper)
         app.jamesCli().addUser(email, password);
+
         //заполняем форму создания в браузере, отправляем (браузер, UserRegistrationHelper)
         app.userRegistration().initUserRegistration(username, email);
         //ждем почту на этот адрес (MailHelper)
         var messages = app.mail().receive(email, password, Duration.ofSeconds(10));
         //извлекаем ссылку из письма
-        var text = messages.get(0).content();
-        var pattern = Pattern.compile("http://\\S*");
-        var matcher = pattern.matcher(text);
-        String url = null;
-        if(matcher.find()) {
-            url = text.substring(matcher.start(), matcher.end());
-            System.out.println(url);
-        }
-        Assertions.assertNotNull(url, "В письме не найдена ссылка для подтверждения");
+        var url = extractUrl(messages.get(0).content());
         //проходим по ссылке в браузере и завершаем регистрацию пользователя (браузер, UserRegistrationHelper)
         app.userRegistration().completeUserRegistration(url, username, password);
         //проверяем, что пользователь может залогиниться (HttpSessionHelper)
+        app.http().login(username, password);
+        Assertions.assertTrue(app.http().isLoggedIn());
+    }
+
+    @Test
+    void canRegisterUserByAdmin() {
+        //создаем юзера (email) в James
+        var username = randomString(8);
+        var email = String.format("%s@localhost", username);
+        var password = "password";
+        app.jamesCli().addUser(email, password);
+
+        app.userRegistration().initUserRegistrationByAdmin(username, email);
+
+        var messages = app.mail().receive(email, password, Duration.ofSeconds(10));
+        var url = extractUrl(messages.get(0).content());
+
+        app.userRegistration().completeUserRegistration(url, username, password);
+
         app.http().login(username, password);
         Assertions.assertTrue(app.http().isLoggedIn());
     }

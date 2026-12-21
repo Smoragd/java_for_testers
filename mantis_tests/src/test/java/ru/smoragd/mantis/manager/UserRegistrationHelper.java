@@ -2,8 +2,8 @@ package ru.smoragd.mantis.manager;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
-
 import java.time.Duration;
 
 public class UserRegistrationHelper extends HelperBase {
@@ -34,6 +34,22 @@ public class UserRegistrationHelper extends HelperBase {
         type(By.name("password"), password);
         type(By.name("password_confirm"), password);
         click(By.xpath("//button[contains(., 'Update User')]"));
+    }
+
+    public void initUserRegistrationByAdmin(String username, String email) {
+        //логинимся как админ в mantisBT
+        manager.session().login("administrator", "root");
+        //идем до формы создания юзера
+        click(By.cssSelector("button.navbar-toggle"));
+        click(By.linkText("Manage"));
+        click(By.linkText("Users"));
+        click(By.linkText("Create New Account"));
+        //заполняем юзера и отправляем
+        type(By.name("username"), username);
+        type(By.name("realname"), username);
+        type(By.name("email"), email);
+        new Select(manager.driver().findElement(By.name("access_level"))).selectByValue("10"); // viewer=10, reporter=25
+        click(By.cssSelector("input[type='submit'][value='Create User']"));
     }
 
 }

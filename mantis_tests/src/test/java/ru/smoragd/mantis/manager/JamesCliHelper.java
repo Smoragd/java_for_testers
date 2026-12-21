@@ -31,7 +31,7 @@ public class JamesCliHelper extends HelperBase {
         //ProcessBuilder - стандартный класс Java для запуска внешних процессов.
         // Он не запускает процесс сразу — только готовит команду
         ProcessBuilder pb = new ProcessBuilder(
-                //команда, как мы бы отпарвляли в консоли
+                //команда, как мы бы отправляли в консоли
                 "java", "-cp", "james-server-jpa-app.lib/*", "org.apache.james.cli.ServerCmd",
                 "AddUser", email, password);
 
