@@ -20,6 +20,7 @@ public class ApplicationManager {
     private MailHelper mailHelper;
     private UserRegistrationHelper userRegistration;
     private JamesApiHelper jamesApiHelper;
+    private RestApiHelper restApiHelper;
 
     public void init(String browser, Properties properties) {
         this.browser = browser;
@@ -68,6 +69,13 @@ public class ApplicationManager {
         return userRegistration;
     }
 
+    public RestApiHelper rest() {
+        if (restApiHelper == null) {
+            restApiHelper = new RestApiHelper(this);
+        }
+        return restApiHelper;
+    }
+
     public String property(String name) {
         return properties.getProperty(name);
     }
@@ -90,6 +98,5 @@ public class ApplicationManager {
         }
         return driver;
     }
-
 
 }
