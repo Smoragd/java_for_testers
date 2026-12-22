@@ -21,6 +21,7 @@ public class ApplicationManager {
     private UserRegistrationHelper userRegistration;
     private JamesApiHelper jamesApiHelper;
     private RestApiHelper restApiHelper;
+    private IssueHelper issue;
 
     public void init(String browser, Properties properties) {
         this.browser = browser;
@@ -67,6 +68,13 @@ public class ApplicationManager {
             userRegistration = new UserRegistrationHelper(this);
         }
         return userRegistration;
+    }
+
+    public IssueHelper issue() {
+        if (issue == null) {
+            issue = new IssueHelper(this);
+        }
+        return issue;
     }
 
     public RestApiHelper rest() {

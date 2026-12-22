@@ -1,5 +1,6 @@
 package ru.smoragd.mantis.tests;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import ru.smoragd.mantis.model.IssueData;
 
@@ -9,9 +10,17 @@ public class IssueCreationTests extends TestBase {
 
     @Test
     void canCreateIssue(){
+        var summary = randomString(10);
+        var description = randomString(50);
         app.rest().createIssue(new IssueData()
-                .withSummary(randomString(10))
-                .withDescription(randomString(50))
+                .withSummary(summary)
+                .withDescription(description)
                 .withProject(1L)); //id category по умолчанию в конструкторе = 1
+
+        //логин в браузере под админом, чтобы view_all_bug_page.php открылась
+        app.session().login("administrator", "root");
+        Assertions.assertTrue(app.issue().isIssuePresent(summary),
+                "Issue с summary='" + summary + "' не найдена в списке");
+        System.out.println("Issue с summary='" + summary + "' есть в списке");
     }
 }

@@ -2,6 +2,8 @@ package ru.smoragd.mantis.tests;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import ru.smoragd.mantis.model.IssueData;
+import ru.smoragd.mantis.model.UserData;
 
 import java.time.Duration;
 
@@ -15,7 +17,7 @@ public class UserRegistrationTests extends TestBase{
         var username = randomString(8);
         var email = String.format("%s@localhost", username);
         var password = "password";
-        //создаем пользователя (адрес) на почтовом сервере с этим email (JamesHelper)
+        //создаем пользователя (адрес) на почтовом сервере с этим email (JamesHelper) через интерфейс командной строки Cli
         app.jamesCli().addUser(email, password);
 
         //заполняем форму создания в браузере, отправляем (браузер, UserRegistrationHelper)
@@ -36,7 +38,7 @@ public class UserRegistrationTests extends TestBase{
         var username = randomString(8);
         var email = String.format("%s@localhost", username);
         var password = "password";
-        //создаем юзера (email) в James через интерфейс командной строки
+        //создаем юзера (email) в James через интерфейс командной строки Cli
         app.jamesCli().addUser(email, password);
 
         app.userRegistration().initUserRegistrationByAdmin(username, email);
@@ -64,6 +66,31 @@ public class UserRegistrationTests extends TestBase{
         Assertions.assertTrue(users.contains(email), "Пользователь " + email + " не найден в списке James");
 
         app.userRegistration().initUserRegistrationByAdmin(username, email);
+
+        var messages = app.mail().receive(email, password, Duration.ofSeconds(10));
+        var url = extractUrl(messages.get(0).content());
+
+        app.userRegistration().completeUserRegistration(url, username, password);
+
+        app.http().login(username, password);
+        Assertions.assertTrue(app.http().isLoggedIn());
+    }
+
+    @Test
+    void canRegisterUserRestApi(){
+        var username = randomString(8);
+        var email = String.format("%s@localhost", username);
+        var password = "password";
+        //создаем юзера (email) в James через API - удаленный программный интерфейс
+        app.jamesApi().addUser(email, password);
+        System.out.println("Создан пользователь в James: " + email);
+
+        //регистрируем пользователя через REST API Mantis
+        app.rest().registerUser(new UserData()
+                .withUsername(username)
+                .withEmail(email)
+                .withPassword(password)
+                .withAccessLevel("reporter"));
 
         var messages = app.mail().receive(email, password, Duration.ofSeconds(10));
         var url = extractUrl(messages.get(0).content());
