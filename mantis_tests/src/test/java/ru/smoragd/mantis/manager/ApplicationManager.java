@@ -22,6 +22,7 @@ public class ApplicationManager {
     private JamesApiHelper jamesApiHelper;
     private RestApiHelper restApiHelper;
     private IssueHelper issue;
+    private SoapApiHelper soapApiHelper;
 
     public void init(String browser, Properties properties) {
         this.browser = browser;
@@ -82,6 +83,13 @@ public class ApplicationManager {
             restApiHelper = new RestApiHelper(this);
         }
         return restApiHelper;
+    }
+
+    public SoapApiHelper soap() {
+        if (soapApiHelper == null) {
+            soapApiHelper = new SoapApiHelper(this);
+        }
+        return soapApiHelper;
     }
 
     public String property(String name) {

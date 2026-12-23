@@ -28,7 +28,6 @@ public class RestApiHelper extends HelperBase{
         //конвертируем модельный объект IssueData в тот, который был сгенерирован автоматически Issue
         issue.setSummary(issueData.summary());
         issue.setDescription(issueData.description());
-        issue.setSummary(issueData.summary());
         var projectId = new Identifier();
         projectId.setId(issueData.project());
         issue.setProject(projectId);
