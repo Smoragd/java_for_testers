@@ -1,12 +1,34 @@
 plugins {
     id 'java'
+    id 'io.qameta.allure' version '4.3.0'
+}
+
+repositories {
+    mavenCentral()
+}
+
+allure {
+    version = '3.34.1' // версия Allure Report CLI. Плагин 'io.qameta.allure' использует её, чтобы сгенерировать отчёт
+    useJUnit5 {
+        // адаптер подтянется автоматически
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }
 
 group = 'org.example'
 version = '1.0-SNAPSHOT'
+//версия Allure Java (адаптеры allure-jupiter, allure-bom). Используется тестами, чтобы записывать результаты в allure-results
+def allureVersion = '3.1.1'
+def aspectJVersion = '1.9.27'
 
-repositories {
-    mavenCentral()
+configurations {
+    agent {
+        canBeResolved = true
+        canBeConsumed = true
+    }
 }
 
 dependencies {
@@ -21,6 +43,10 @@ dependencies {
     implementation('com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.20.0')
     implementation('com.mysql:mysql-connector-j:26.10.0')
     implementation('org.hibernate.orm:hibernate-core:7.4.17.Final')
+
+    agent "org.aspectj:aspectjweaver:$aspectJVersion"
+    testImplementation platform("io.qameta.allure:allure-bom:$allureVersion")
+    testImplementation "io.qameta.allure:allure-jupiter"
 }
 
 test {
@@ -33,4 +59,39 @@ test {
     } // + прописать в конфигурации запуска  -Ptarget=local
     //-Ptarget= может быть любым: local, ci, staging, prod — в зависимости от того, как код (TestBase или ApplicationManager)
     // использует это свойство.
+
+    jvmArgs = [ "-javaagent:${configurations.agent.singleFile}" ]
+}
+
+// Задача для запуска только тестов групп
+tasks.register('testGroups', Test) {
+    useJUnitPlatform()
+    // указываем, где искать тесты и какой classpath использовать
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter {
+        includeTestsMatching "ru.smoragd.tests.Group*"
+    }
+}
+
+// Задача для запуска только тестов контактов (создание/удаление/изменение)
+tasks.register('testContacts', Test) {
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter {
+        includeTestsMatching "ru.smoragd.tests.ContactCreationTests"
+        includeTestsMatching "ru.smoragd.tests.ContactRemovalTests"
+        includeTestsMatching "ru.smoragd.tests.ContactModificationTests"
+    }
+}
+
+// Задача для запуска только тестов информации (телефоны/адреса/емейлы)
+tasks.register('testInfo', Test) {
+    useJUnitPlatform()
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    filter {
+        includeTestsMatching "ru.smoragd.tests.ContactInfoTests"
+    }
 }

@@ -1,0 +1,12 @@
+<component name="libraryTable">
+  <library name="Gradle: io.qameta.allure:allure-jupiter:3.1.1" type="java-imported" external-system-id="GRADLE">
+    <properties groupId="io.qameta.allure" artifactId="allure-jupiter" version="3.1.1" baseVersion="3.1.1" />
+    <CLASSES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/io.qameta.allure/allure-jupiter/3.1.1/c1da3bc932983fd5f60a4067ca8834514b7fde88/allure-jupiter-3.1.1.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/io.qameta.allure/allure-jupiter/3.1.1/617df0704b03a3dd2e22b127aaf36adbcda84f3/allure-jupiter-3.1.1-sources.jar!/" />
+    </SOURCES>
+  </library>
+</component>
