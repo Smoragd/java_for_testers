@@ -1,5 +1,6 @@
 package ru.smoragd.tests;
 
+import io.qameta.allure.Allure;
 import ru.smoragd.model.GroupData;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -27,9 +28,12 @@ public class GroupRemovalTests extends TestBase {
 
     @Test
     public void canRemoveGroupWithHbm() {
-        if (app.hbm().getGroupsCountHbm() == 0) {
-            app.hbm().createGroupHbm(new GroupData().withName(randomString(10)));
-        }
+        Allure.step("Checking precondition", step -> {
+            if (app.hbm().getGroupsCountHbm() == 0) {
+                app.hbm().createGroupHbm(new GroupData().withName(randomString(10)));
+            }
+        });
+
         var oldGroups = app.hbm().getGroupListHbm();
 
         var rnd = new Random();
@@ -39,7 +43,9 @@ public class GroupRemovalTests extends TestBase {
         var newGroups = app.hbm().getGroupListHbm();
         var expectedList = new ArrayList<>(oldGroups);
         expectedList.remove(index);
-        Assertions.assertEquals(expectedList, newGroups);
+        Allure.step("Validating results", step -> {
+            Assertions.assertEquals(expectedList, newGroups);
+        });
     }
 
     @Test

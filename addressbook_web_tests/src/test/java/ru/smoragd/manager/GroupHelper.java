@@ -1,5 +1,6 @@
 package ru.smoragd.manager;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.WebElement;
 import ru.smoragd.model.GroupData;
 import org.openqa.selenium.By;
@@ -38,6 +39,7 @@ public class GroupHelper extends HelperBase {
         returnToGroupsPage();
     }
 
+    @Step
     public void removeGroup(GroupData group) {
         openGroupsPage();
         selectGroup(group);

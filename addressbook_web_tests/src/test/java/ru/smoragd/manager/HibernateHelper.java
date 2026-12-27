@@ -1,5 +1,6 @@
 package ru.smoragd.manager;
 
+import io.qameta.allure.Step;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceConfiguration;
 import org.hibernate.SessionFactory;
@@ -133,6 +134,7 @@ public class HibernateHelper extends HelperBase {
     //вместо языка SQL в запросе используется OQL (object query language):
     //"from GroupRecord" - указываем не таблицу, из которой нужно извлечь данные, а название класса,
     //объекты которого мы хотим получить из БД
+    @Step
     public List<GroupData> getGroupListHbm() {
         return convertGrouptList(sessionFactory.fromSession(session -> {
             return session.createQuery("from GroupRecord", GroupRecord.class).list();
@@ -145,6 +147,7 @@ public class HibernateHelper extends HelperBase {
         });
     }
 
+    @Step
     public void createGroupHbm(GroupData groupData) {
         sessionFactory.inSession(session -> {
             //начало транзакции в БД

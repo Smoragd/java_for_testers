@@ -1,3 +1,10 @@
 {
-  "historyPath": "./allure-history.jsonl"
+  "historyPath": "./allure-history.jsonl",
+  "plugins": {
+    "awesome": {
+      "options": {
+        "layout": "split"
+      }
+    }
+  }
 }
